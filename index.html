@@ -401,7 +401,7 @@ const openDays=[];for(let i=3;openDays.length<6;i++){const d=plus(i);if([2,4].in
 const slotsOf=k=>{const i=openDays.findIndex(d=>iso(d)==k);if(i<0)return[];return[[17,30],[18,15],[19,0]].filter((_,j)=>(i+j)%3!=1).map(([h,m])=>ott(openDays[i],h,m))};
 const tm=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),dl=(d,o)=>d.toLocaleDateString([],o);
 
-const BOOKING_LINK=''; // paste the Calendly or Google Calendar booking page address between the quotes
+const BOOKING_LINK='https://calendar.app.google/jXsu1A3r1kvzxzn39'; // paste the Calendly or Google Calendar booking page address between the quotes
 function drawTalk(){$('talk').innerHTML=`<div class="step"><h3>What we can talk about</h3><div class="types">${types.map(t=>`<p style="border-bottom:1px solid #3a6470;padding:18px 0;display:grid;gap:3px"><b>${t[0]}</b><span>${t[1]}</span></p>`).join('')}</div></div><div class="step" style="border:0"><h3>Pick a time</h3><div>${BOOKING_LINK?`<p class="lede">Choose a time that suits you and the invitation comes straight to your inbox.</p><div><a class="btn" href="${BOOKING_LINK}" target="_blank" rel="noopener">See open times</a></div>`:'<p class="lede">Booking opens soon.</p>'}</div></div>`}
 /* ---------- routing ---------- */
 const views=['home','gap','contract','call','talk'];let cur='';
