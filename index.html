@@ -114,9 +114,26 @@ input:focus,textarea:focus,select:focus{outline:0;border-bottom-color:var(--teal
 .answer b{font:350 clamp(76px,13.2vw,200px)/.82 var(--serif);letter-spacing:-.055em;margin-left:-.04em}.answer h3{color:var(--ink)}.answer p{color:#c9d3d2;margin-top:10px}
 @media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band teal over" id="tool"><div class="in duo">
-  <div style="display:grid;gap:30px;align-content:space-between"><h2>Did your last launch land?</h2><div style="display:grid;gap:26px" id="ask"></div></div>
-  <div class="answer" id="answer" aria-live="polite"></div>
+<style>
+#tool h2{font-size:clamp(36px,4.3vw,66px)}#tool .lede{margin-top:12px!important}#tool .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 40px;flex-wrap:wrap}#tool .lede{margin-top:18px;color:inherit}
+#qplay{min-height:44px;padding:0 20px;border:1.5px solid var(--dark);border-radius:99px;background:none;color:inherit;font:600 16px var(--sans);cursor:pointer}#qplay:hover{background:var(--dark);color:var(--teal)}
+#quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(10px,1vw,14px);margin-top:clamp(28px,3vw,44px);background:var(--night);padding:clamp(10px,1vw,14px);border-radius:30px}
+.qc{position:relative;display:grid;border-radius:18px;min-height:clamp(190px,15vw,235px);background:var(--c);color:var(--night);transition:background .35s,color .35s}
+.qc>div{grid-area:1/1;padding:clamp(18px,1.7vw,30px) clamp(20px,2.2vw,36px);opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s;display:flex;flex-direction:column;gap:12px}
+.qc[data-s=say] .l1,.qc[data-s=all] .l2,.qc[data-s=off] .l2,.qc[data-s=on] .l3{opacity:1;visibility:visible;transition:opacity .28s .06s,visibility 0s}
+.qc .l1{font:400 clamp(25px,2.6vw,39px)/1.14 var(--serif);text-wrap:balance}
+.qc b{font:350 clamp(44px,4.6vw,70px)/.95 var(--serif);letter-spacing:-.04em}.qc .l2 span{font:400 clamp(20px,1.6vw,24px)/1.25 var(--serif);text-wrap:balance}
+.qc .l3{justify-content:space-between;gap:12px}.qc .l3 b{font-size:clamp(50px,5.2vw,84px)}.qc p{font-size:clamp(19px,1.5vw,23px);line-height:1.35;max-width:34ch;font-weight:500;text-wrap:pretty}.qc .btn{background:var(--night);color:var(--ink);align-self:flex-start;position:relative;z-index:2}
+#quad.pre .qc{opacity:0}#quad.deal .qc{animation:deal .7s var(--d) cubic-bezier(.2,.8,.25,1) backwards}@keyframes deal{from{opacity:0;transform:translateY(46px) scale(.94)}}
+.qc::after{content:'';position:absolute;left:clamp(20px,2.2vw,36px);right:clamp(20px,2.2vw,36px);bottom:12px;height:4px;border-radius:4px;background:var(--night);transform:scaleX(0);transform-origin:left;opacity:0}.running .qc[data-s=on]::after{opacity:1;animation:fill 3.2s linear forwards}@keyframes fill{to{transform:scaleX(1)}}
+.qc[data-s=off]{background:color-mix(in srgb,var(--c) 15%,var(--night));color:var(--ink)}.qc[data-s=off] b{color:var(--c)}
+.pick{position:absolute;inset:0;border:0;background:none;border-radius:18px;cursor:pointer;z-index:1}.pick:hover{background:rgba(255,255,255,.12)}#quad .pick:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.qc[data-s=on] .pick{display:none}
+@media(max-width:700px){#quad{grid-template-columns:minmax(0,1fr)}.qc{min-height:0}#qplay{display:none}}
+@media(prefers-reduced-motion:reduce){.qc,.qc>div{transition:none!important;animation:none!important}}
+</style>
+<section class="band teal over" id="tool"><div class="in">
+  <div class="hd"><div><h2>Which one sounds like your last launch?</h2><p class="lede">Every launch ends one of four ways. Tap yours.</p></div><button type="button" id="qplay">Pause</button></div>
+  <div id="quad"></div>
 </div></section>
 
 <style>
@@ -215,24 +232,21 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <!-- CALL: four words fill the screen -->
 <div data-view="call" hidden>
 <style>
-.board{height:calc(100vh - 84px);height:calc(100svh - 84px);min-height:560px;padding-top:72px;display:grid;grid-template-columns:var(--a,1fr) var(--b,1fr);grid-template-rows:var(--r,1fr) var(--s,1fr);transition:grid-template-columns .5s cubic-bezier(.3,.8,.3,1),grid-template-rows .5s cubic-bezier(.3,.8,.3,1)}
-.board button{border:0;border-radius:0;text-align:left;cursor:pointer;padding:clamp(16px,2.6vw,38px);display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:var(--c);color:#0a1418;font:500 clamp(15px,1.15vw,18px)/1.45 var(--sans);overflow:hidden}
-.board b{font:350 clamp(42px,8.6vw,150px)/.8 var(--serif);letter-spacing:-.055em;margin-left:-.03em;padding-bottom:.12em;white-space:nowrap}
-.board button[aria-pressed=false]{background:color-mix(in srgb,var(--c) 17%,var(--night));color:color-mix(in srgb,var(--c) 72%,white)}
-.board button:focus-visible{outline-offset:-8px;outline-color:var(--night)}.board button[aria-pressed=false]:focus-visible{outline-color:var(--ink)}
-.board .n{max-width:44ch;font:400 clamp(18px,1.55vw,24px)/1.4 var(--serif)}.board button[aria-pressed=false] .n{display:none}
-#calln{display:none}@media(max-width:760px){.board{height:74vh;min-height:470px}.board .n{display:none!important}#calln{display:block}.board b{font-size:clamp(38px,12.4vw,84px)}}
-.more{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:84px;border:0;background:var(--night);color:var(--ink);font:400 23px var(--serif);cursor:pointer}.more:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .agenda{margin:0;padding:0;list-style:none;counter-reset:a;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px clamp(28px,4vw,64px)}.agenda li{counter-increment:a;display:grid;gap:8px;align-content:start}.agenda li::before{content:counter(a);font:350 76px/.9 var(--serif);letter-spacing:-.04em;color:var(--ink);margin-bottom:8px}.agenda b{font:400 26px/1.2 var(--serif)}
 @media(max-width:860px){.agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.agenda{grid-template-columns:minmax(0,1fr);gap:34px}}
+.dh{background:var(--night);padding:clamp(108px,10vw,150px) max(5vw,20px) clamp(36px,4vw,60px)}.dh h1{font-size:clamp(40px,5.6vw,86px);max-width:16ch}.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}.jump a{min-height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:99px;background:var(--c);color:var(--night);font:400 23px var(--serif);text-decoration:none}.jump a:hover{background:var(--ink)}
+.dt{background:var(--c);color:#07141a;padding:clamp(54px,6.4vw,104px) max(5vw,20px);scroll-margin-top:-18px}.dt>.in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,4fr);gap:34px clamp(30px,4.4vw,76px)}
+.dt h2{font-size:clamp(68px,9vw,150px);line-height:.86;letter-spacing:-.05em;margin-left:-.03em}.dt .q{font:400 clamp(21px,1.8vw,28px)/1.25 var(--serif);margin-top:24px;max-width:22ch;text-wrap:balance}.dt h3{font:600 17px/1.3 var(--sans);letter-spacing:0;margin-bottom:14px}.dt .w{font:400 clamp(20px,1.55vw,24px)/1.38 var(--serif);text-wrap:pretty}
+.dt ol{margin:0;padding:0;list-style:none;counter-reset:d}.dt li{counter-increment:d;display:grid;grid-template-columns:30px 1fr;font:400 clamp(20px,1.55vw,24px)/1.32 var(--serif);padding:0 0 14px}.dt li::before{content:counter(d)}.dt .x{grid-column:2/-1;border-top:1.5px solid rgba(7,20,26,.45);padding-top:18px;font-size:18px}
+@media(max-width:980px){.dt>.in{grid-template-columns:minmax(0,1fr)}.dt .x{grid-column:auto}}
 </style>
-<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">The Landing Call: did it land?</h1>
-<div class="board" id="board"></div>
-<button class="more" id="more">How to run the meeting<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1V16M1.500 9.500L8 16L14.500 9.500" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-<section class="band"><div class="in">
-  <div id="calln" style="margin-bottom:56px" aria-live="polite"></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 70px;align-items:end;margin-bottom:clamp(50px,7vw,96px)"><h2>How many used it, and did it work for them?</h2><div style="display:grid;gap:16px"><p class="lede">On the date the Contract named, the room answers two questions. The answer is one of four words, said out loud.</p><div class="row" style="gap:4px 26px"><button class="txt" data-ex="1,0">Try Google+</button><button class="txt" data-ex="0,0">Try the Fire Phone</button></div></div></div>
-  <ol class="agenda"><li><b>What did we promise?</b><span class="mute">Read the latest signed Landing Contract aloud.</span></li><li><b>Did we keep it?</b><span class="mute">Did the outcome reach what the Contract set, without breaking the paired number?</span></li><li><b>Did they use it?</b><span class="mute">How many of the customers it was meant for actually used it?</span></li><li><b>Did it work?</b><span class="mute">For the ones who used it, did the outcome move?</span></li><li><b>What is the call?</b><span class="mute">Landed, BRB, RIP or Zombie. The call follows from the Contract.</span></li><li><b>What is next?</b><span class="mute">Celebrate it, fix it once, pull the props, or set an end date.</span></li></ol>
+<section class="dh"><div class="in"><h1>Every launch ends one of four ways</h1><div class="jump"><a href="#landed" style="--c:var(--teal)">Landed</a><a href="#brb" style="--c:var(--gold)">BRB</a><a href="#zombie" style="--c:var(--lilac)">Zombie</a><a href="#rip" style="--c:var(--stone)">RIP</a></div></div></section>
+<section class="dt" id="landed" style="--c:var(--teal)"><div class="in"><div><h2>Landed</h2><p class="q">“People use it, and it made their work better.”</p></div><div><h3>What it means</h3><p class="w">Many people used it, their number moved, and nothing else broke to get there.</p></div><div><h3>What to do next</h3><ol><li>Say it out loud, and celebrate it.</li><li>Thank the team.</li><li>Take what you learned into the next planning meeting.</li></ol></div><p class="x"><b>Watch out.</b> A win can fade. Look again in a year.</p></div></section>
+<section class="dt" id="brb" style="--c:var(--gold)"><div class="in"><div><h2>BRB</h2><p class="q">“The few people who use it love it.”</p></div><div><h3>What it means</h3><p class="w">Be right back. The value is real, but something gets in the way: a confusing setup, a feature that is hard to find, a step most people never finish.</p></div><div><h3>What to do next</h3><ol><li>Name the fixes.</li><li>Set one date to check again.</li><li>On that date, decide.</li></ol></div><p class="x"><b>Watch out.</b> A product gets one BRB, never two. Without that limit, nothing ever ends.</p></div></section>
+<section class="dt" id="zombie" style="--c:var(--lilac)"><div class="in"><div><h2>Zombie</h2><p class="q">“Lots of people use it. Nothing got better.”</p></div><div><h3>What it means</h3><p class="w">On the dashboard it can look like your most successful product. Usage is high, and nobody is better off.</p></div><div><h3>What to do next</h3><ol><li>Take away the discounts, the promotions and the defaults.</li><li>See who stays.</li><li>If they leave, end it. If they stay and you can say why, build on that.</li></ol></div><p class="x"><b>Watch out.</b> This is the one that fools people, because the chart still goes up.</p></div></section>
+<section class="dt" id="rip" style="--c:var(--stone)"><div class="in"><div><h2>RIP</h2><p class="q">“Hardly anyone uses it, and nobody would miss it.”</p></div><div><h3>What it means</h3><p class="w">Few people used it, and it changed nothing, even for them.</p></div><div><h3>What to do next</h3><ol><li>Set an end date.</li><li>Help the customers who use it to move.</li><li>Thank the team, and put them on the next bet.</li></ol></div><p class="x"><b>Watch out.</b> Every team believes its failure is the fixable kind.</p></div></section>
+<section class="band"><div class="in"><div style="margin-bottom:clamp(44px,5vw,76px);display:grid;gap:16px"><h2>How to run the meeting</h2><p class="lede">On the date you agreed, the room answers six questions and says one of the four words out loud.</p></div>
+  <ol class="agenda"><li><b>What did we promise?</b><span class="mute">Read the latest signed Landing Contract aloud.</span></li><li><b>Did we keep it?</b><span class="mute">Did the outcome reach what the Contract set, without breaking the paired number?</span></li><li><b>Did they use it?</b><span class="mute">How many of the customers it was meant for actually used it?</span></li><li><b>Did it work?</b><span class="mute">For the ones who used it, did the outcome move?</span></li><li><b>What is the call?</b><span class="mute">Landed, BRB, RIP or Zombie. The call follows from the Contract.</span></li><li><b>What is next?</b><span class="mute">Celebrate it, fix it once, test the Zombie, or set an end date.</span></li></ol>
 </div></section>
 </div>
 
@@ -302,15 +316,34 @@ const calls={
  '0,1':['BRB',C.gold,'Few used it, and it worked for them.','Be right back. The value is real, but something got in the way. Name the fixes and set one date to check again. A product gets one BRB, never two.'],
  '1,1':['Landed',C.teal,'Many used it, and it worked.','Celebrate it, thank the team, and take what you learned to the next planning meeting. This is where the party belongs.'],
  '0,0':['RIP',C.stone,'Few used it, and nothing changed.','Set an end date, help the customers who use it move, thank the team, and put the people on the next bet.'],
- '1,0':['Zombie',C.lilac,'Many used it, and nothing changed.','It looks alive, and it is not. Pull the props: remove the discount, the default and the promotion, and watch who stays. If usage collapses, it is a RIP.']};
+ '1,0':['Zombie',C.lilac,'Many used it, and nothing changed.','It looks alive, but it is not. Turn off the discounts, the promotions and anything that switches it on for people automatically, and see who stays. If most people leave, set an end date.']};
 const seg=(k,a,v)=>`<div class="seg">${a.map(([t,z])=>`<button type="button" data-${k}="${z}" aria-pressed="${v==z}">${t}</button>`).join('')}</div>`;
-function drawCall(){const{u,w}=S.call,k=u+','+w,c=calls[k];
- $('ask').innerHTML=`<fieldset><legend>How many used it?</legend>${seg('u',[['Few',0],['Many',1]],u)}</fieldset><fieldset><legend>Did it work for those who used it?</legend>${seg('w',[['No',0],['Yes',1]],w)}</fieldset>`;
- $('answer').style.setProperty('--c',c[1]);$('answer').innerHTML=`<b>${c[0]}</b><div><h3>${c[2]}</h3><p>${c[3]}</p><a class="txt" href="#call" style="display:inline-block;margin-top:6px;color:var(--c)">See all four calls</a></div>`;
- const B=$('board');if(!B.children.length)B.innerHTML=Object.entries(calls).map(([q,a])=>`<button type="button" data-ex="${q}" style="--c:${a[1]}"><span>${a[2]}</span><span class="n">${a[3]}</span><b>${a[0]}</b></button>`).join('');
- [...B.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.ex==k));B.style.cssText=`--a:${u?1:1.75}fr;--b:${u?1.75:1}fr;--r:${w?1.6:1}fr;--s:${w?1:1.6}fr`;$('calln').innerHTML=`<h3>${c[0]}. ${c[2]}</h3><p style="margin-top:10px">${c[3]}</p>`}
-$('ask').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.u)S.call.u=+d.u;else S.call.w=+d.w;drawCall();$('ask').querySelector(d.u?`[data-u="${d.u}"]`:`[data-w="${d.w}"]`).focus({preventScroll:true})};
-document.querySelector('[data-view=call]').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;[S.call.u,S.call.w]=b.dataset.ex.split(',').map(Number);drawCall();if(!$('board').contains(b))scrollTo({top:0,behavior:still?'auto':'smooth'})};
+function drawCall(){}
+/* ---------- the four quadrants on the homepage, which play once by themselves ---------- */
+{
+const say={'0,1':['The few people who use it love it.','Be right back. Fix it once, then check again.','What to do with a BRB'],
+ '1,1':['People use it, and it made their work better.','Now throw the party.','What to do after you land'],
+ '0,0':['Hardly anyone uses it, and nobody would miss it.','End it well, and free the team.','What to do with a RIP'],
+ '1,0':['Lots of people use it. Nothing got better.','It only looks alive. Stop the discounts and see who stays.','What to do with a Zombie']};
+$('quad').innerHTML=Object.entries(say).map(([k,a])=>`<div class="qc" data-k="${k}" data-s="all" style="--c:${calls[k][1]}"><button type="button" class="pick" aria-label="${calls[k][0]}. ${a[0]}"></button><div class="l2"><b>${calls[k][0]}</b><span>${a[0]}</span></div><div class="l3"><b>${calls[k][0]}</b><p>${a[1]}</p><a class="btn" href="#${calls[k][0].toLowerCase()}">${a[2]}</a></div></div>`).join('');
+if(!still)$('quad').classList.add('pre');const qc=[...document.querySelectorAll('.qc')];qc.forEach(c=>c.style.setProperty('--d',({'1,1':0,'1,0':1,'0,0':2,'0,1':3})[c.dataset.k]*.3+.05+'s'));const _q=0,order=innerWidth<=700?['0,1','1,1','0,0','1,0']:['1,1','1,0','0,0','0,1'],narrow=()=>innerWidth<=700;let step=-1,run=0,timer=0,chosen=0,over=-9999,seen=0;
+/* step -1 is the four sentences, 0 to 3 is one answer each, 4 is all four names */
+const showQ=n=>{step=n;const k=order[n];qc.forEach(c=>c.dataset.s=n<0?'all':n>3?'all':c.dataset.k==k?'on':'off')};
+const label=()=>{$('quad').classList.toggle('running',!!run);$('qplay').textContent=run?'Pause':step>3||chosen?'Play again':'Play'};
+function next(){clearTimeout(timer);if(!run)return;timer=setTimeout(()=>{if(document.hidden){next();return}showQ(step+1);follow();if(step>3)run=0;else next();label()},step<0?(narrow()?4600:6200):3200)}
+function stopQ(){run=0;clearTimeout(timer);label()}
+$('qplay').onclick=()=>{if(run){stopQ();return}if(chosen||step>3||still)showQ(-1);chosen=0;run=1;next();label()};
+
+$('quad').onclick=e=>{const c=e.target.closest('.qc');if(!c)return;[S.call.u,S.call.w]=c.dataset.k.split(',').map(Number);drawCall();if(e.target.closest('.btn'))return;chosen=1;showQ(order.indexOf(c.dataset.k));stopQ();c.querySelector('.btn').focus({preventScroll:true})};
+/* they start as soon as they are in front of the reader, on any size of screen */
+let lastY=-1;const begin=()=>{if(seen||chosen||cur!='home'||playing)return;const q=$('quad').getBoundingClientRect();if(q.top<innerHeight*.62&&q.bottom>innerHeight*.3){seen=1;run=1;showQ(-1);$('quad').classList.remove('pre');$('quad').classList.add('deal');next();label()}};
+setInterval(begin,250);
+/* on a phone the quadrants stack, so the page follows the one being shown */
+const follow=()=>{if(!narrow()||!run)return;const el=step>3?$('tool'):qc.find(c=>c.dataset.s=='on');if(!el)return;const y=el.getBoundingClientRect();scrollBy({top:step>3?y.top:y.top+y.height/2-innerHeight*.5,behavior:'smooth'})};
+for(const ev of['wheel','touchmove'])addEventListener(ev,()=>{if(narrow()&&run){run=0;clearTimeout(timer);label()}},{passive:true});
+addEventListener('scroll',()=>{if(!narrow()||still||chosen||run||playing||!seen||cur!='home')return;const m=innerHeight*.5,q=$('quad').getBoundingClientRect();if(q.top>innerHeight||q.bottom<0||step>3)return;
+ let best=null,d=1e9;for(const c of qc){const y=c.getBoundingClientRect(),z=Math.abs((y.top+y.bottom)/2-m);if(z<d){d=z;best=c}}const n=q.top>m?-1:q.bottom<m?4:order.indexOf(best.dataset.k);if(n!=step)showQ(n)},{passive:true});label();
+}
 
 /* ---------- figures, drawn at the width they have ---------- */
 const SF='style="font-family:Newsreader,Georgia,serif"';
@@ -371,7 +404,8 @@ const BOOKING_LINK=''; // paste the Calendly or Google Calendar booking page add
 function drawTalk(){$('talk').innerHTML=`<div class="step"><h3>What we can talk about</h3><div class="types">${types.map(t=>`<p style="border-bottom:1px solid #3a6470;padding:18px 0;display:grid;gap:3px"><b>${t[0]}</b><span>${t[1]}</span></p>`).join('')}</div></div><div class="step" style="border:0"><h3>Pick a time</h3><div>${BOOKING_LINK?`<p class="lede">Choose a time that suits you and the invitation comes straight to your inbox.</p><div><a class="btn" href="${BOOKING_LINK}" target="_blank" rel="noopener">See open times</a></div>`:'<p class="lede">Booking opens soon.</p>'}</div></div>`}
 /* ---------- routing ---------- */
 const views=['home','gap','contract','call','talk'];let cur='';
-function route(first){const h=location.hash.slice(1);menu(0);if(h=='toolkit'){show('home');$('toolkit').scrollIntoView();return}
+function route(first){const h=location.hash.slice(1);menu(0);if(['landed','brb','zombie','rip'].includes(h)){show('call');$(h).scrollIntoView();return}
+ if(h=='toolkit'){show('home');$('toolkit').scrollIntoView();return}
  const v=views.includes(h)?h:'home';if(v!=cur)show(v);if(!first||v!='home')scrollTo(0,0)}
 function show(h){if(cur==h)return;cur=h;document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!=h);$('top').classList.toggle('clear',h=='home');
  const i=F.findIndex(f=>f[0]==h),n=F[i+1]||F[0];$('nextband').hidden=i<0;if(i>=0)$('next').innerHTML=`<div><p class="mute" style="margin-bottom:12px">${i<F.length-1?'Next, the':'Back to the'} ${n[1]}</p><a class="big" href="#${n[0]}">${n[2]}</a></div><a class="btn line" href="#toolkit">Get the toolkit</a>`;
@@ -383,7 +417,6 @@ addEventListener('hashchange',()=>route());
 $('skip').onclick=()=>{stopPlay();scrollTo({top:scrollY+$('tool').getBoundingClientRect().top-20,behavior:still?'auto':'smooth'})};
 const nm=()=>{$('mbt').textContent=innerWidth<=720?'Menu':'Frameworks'};nm();
 
-$('more').onclick=()=>scrollTo({top:scrollY+$('more').getBoundingClientRect().bottom-60,behavior:still?'auto':'smooth'});
 /* ---------- the flight ---------- */
 const cv=$('sky'),x=cv.getContext('2d'),caps=[...document.querySelectorAll('.cap')].map(e=>[e,...e.dataset.c.split(',').map(Number)]);
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
@@ -459,11 +492,20 @@ function dock(p,now){const d=$('dock'),s=p<.012&&!playing?'wait':p<.835?'go':'of
  $('dkt').textContent=idle?(touch?'Keep swiping':'Keep scrolling'):p>.75?'Landed':day?'Day '+day:'Launch day'}
 function setPlay(on){playing=on;$('playi').setAttribute('d',on?'M1 0H5V14H1ZM8 0H12V14H8Z':'M1 0L13 7L1 14Z');$('playt').textContent=on?'Pause':$('flight').getBoundingClientRect().top<-60?'Play':'Watch it land';$('play').setAttribute('aria-label',$('playt').textContent)}
 function stopPlay(){if(playing)setPlay(0)}
-$('play').onclick=()=>{if(playing)return stopPlay();setPlay(1);const f=$('flight'),len=f.offsetHeight-innerHeight,top0=scrollY+f.getBoundingClientRect().top,end=scrollY+$('tool').getBoundingClientRect().top;let y=scrollY,t0=0,v=0;
- requestAnimationFrame(function go(n){if(!playing||cur!='home')return;if(!t0)t0=n;const dt=Math.min(50,n-t0)/1000;t0=n;const p=(y-top0)/len,want=p<.05?.03:p<.24?.027:p<.83?.0375:.075;v+=(want-v)*Math.min(1,dt*2.5);y=Math.min(end,y+v*len*dt);scrollTo(0,y);if(y>=end-1){stopPlay();return}requestAnimationFrame(go)})};
-for(const ev of['wheel','touchmove'])addEventListener(ev,stopPlay,{passive:true});
+$('play').onclick=()=>{if(playing){held=1;due=Infinity;return stopPlay()}held=0;setPlay(1);const f=$('flight'),len=f.offsetHeight-innerHeight,top0=scrollY+f.getBoundingClientRect().top,end=scrollY+$('tool').getBoundingClientRect().top;let y=scrollY,t0=0,v=0;
+ requestAnimationFrame(function go(n){if(!playing||cur!='home')return;if(!t0)t0=n;const dt=Math.min(50,n-t0)/1000;t0=n;const p=(y-top0)/len,want=p<.045?.0135:p<.24?.043:p<.83?.052:.13;v+=(want-v)*Math.min(1,dt*2.5);y=Math.min(end,y+v*len*dt);scrollTo(0,y);if(y>=end-1){stopPlay();return}requestAnimationFrame(go)})};
+
+/* the opening always plays by itself. Real scrolling takes over; a click or a nudge does not. */
+let roll=0,rollT=0,held=0,wake=0;
+const inScene=()=>cur=='home'&&!still&&$('tool').getBoundingClientRect().top>4;
+let due=Infinity;const auto=ms=>{due=performance.now()+ms};setInterval(()=>{if(performance.now()<due||document.hidden||held||playing||!inScene())return;due=Infinity;$('play').click()},120);
+function took(back){stopPlay();due=Infinity;if(!back)auto(3500)}
+addEventListener('wheel',e=>{const n=performance.now();if(n-rollT>400)roll=0;rollT=n;roll+=e.deltaY;if(Math.abs(roll)>40)took(roll<0)},{passive:true});
+let ty=0;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{const d=ty-e.touches[0].clientY;if(Math.abs(d)>12)took(d<0)},{passive:true});
+addEventListener('click',e=>{if(e.target.closest('a[href],#mb,#skip'))took(1)},true);addEventListener('hashchange',()=>took(1));addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key)&&e.target!=$('play'))took(0);else if(['ArrowUp','PageUp','Home','End','Escape','Tab'].includes(e.key))took(1)});
+if(!location.hash||location.hash=='#home')auto(700);
 addEventListener('keydown',e=>{if(playing&&[' ','ArrowDown','ArrowUp','PageDown','PageUp','Home','End','Escape'].includes(e.key)&&e.target!=$('play'))stopPlay()});
-addEventListener('pointerdown',e=>{if(playing&&!e.target.closest('#dock'))stopPlay()});
+
 let last=-1,raf=0;
 function tick(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function f(now){if(cur!='home')return;const s=$('flight'),r=s.getBoundingClientRect(),p=still?0:cl(-r.top/Math.max(1,r.height-innerHeight));
  if(p!=last)lastMove=now;dock(p,now);if(p!=last||p<.2){draw(p,now);if(!still)for(const[c,a,b]of caps){const o=Math.min(a<0?1:sm(a,a+.012,p),1-sm(b,b+.012,p));c.style.opacity=o;c.style.visibility=o<.02?'hidden':'visible'}last=p}
